@@ -1,0 +1,233 @@
+{
+  "clocks": {
+    "fibonacci": [
+      36,
+      [
+        18,
+        305
+      ]
+    ],
+    "joint_period": 720,
+    "modulus": 323,
+    "pell": [
+      80,
+      [
+        40,
+        305
+      ]
+    ]
+  },
+  "orientation": [
+    {
+      "complementary_pairs": 1,
+      "n": 1,
+      "orbit_sizes": {
+        "2": 1
+      },
+      "orbits": 1,
+      "reversal_fixed": 2,
+      "reverse_equals_complement": 0,
+      "states": 2
+    },
+    {
+      "complementary_pairs": 2,
+      "n": 2,
+      "orbit_sizes": {
+        "2": 2
+      },
+      "orbits": 2,
+      "reversal_fixed": 2,
+      "reverse_equals_complement": 2,
+      "states": 4
+    },
+    {
+      "complementary_pairs": 4,
+      "n": 3,
+      "orbit_sizes": {
+        "2": 2,
+        "4": 1
+      },
+      "orbits": 3,
+      "reversal_fixed": 4,
+      "reverse_equals_complement": 0,
+      "states": 8
+    },
+    {
+      "complementary_pairs": 8,
+      "n": 4,
+      "orbit_sizes": {
+        "2": 4,
+        "4": 2
+      },
+      "orbits": 6,
+      "reversal_fixed": 4,
+      "reverse_equals_complement": 4,
+      "states": 16
+    },
+    {
+      "complementary_pairs": 16,
+      "n": 5,
+      "orbit_sizes": {
+        "2": 4,
+        "4": 6
+      },
+      "orbits": 10,
+      "reversal_fixed": 8,
+      "reverse_equals_complement": 0,
+      "states": 32
+    },
+    {
+      "complementary_pairs": 32,
+      "n": 6,
+      "orbit_sizes": {
+        "2": 8,
+        "4": 12
+      },
+      "orbits": 20,
+      "reversal_fixed": 8,
+      "reverse_equals_complement": 8,
+      "states": 64
+    },
+    {
+      "complementary_pairs": 64,
+      "n": 7,
+      "orbit_sizes": {
+        "2": 8,
+        "4": 28
+      },
+      "orbits": 36,
+      "reversal_fixed": 16,
+      "reverse_equals_complement": 0,
+      "states": 128
+    },
+    {
+      "complementary_pairs": 128,
+      "n": 8,
+      "orbit_sizes": {
+        "2": 16,
+        "4": 56
+      },
+      "orbits": 72,
+      "reversal_fixed": 16,
+      "reverse_equals_complement": 16,
+      "states": 256
+    },
+    {
+      "complementary_pairs": 256,
+      "n": 9,
+      "orbit_sizes": {
+        "2": 16,
+        "4": 120
+      },
+      "orbits": 136,
+      "reversal_fixed": 32,
+      "reverse_equals_complement": 0,
+      "states": 512
+    },
+    {
+      "complementary_pairs": 512,
+      "n": 10,
+      "orbit_sizes": {
+        "2": 32,
+        "4": 240
+      },
+      "orbits": 272,
+      "reversal_fixed": 32,
+      "reverse_equals_complement": 32,
+      "states": 1024
+    },
+    {
+      "complementary_pairs": 1024,
+      "n": 11,
+      "orbit_sizes": {
+        "2": 32,
+        "4": 496
+      },
+      "orbits": 528,
+      "reversal_fixed": 64,
+      "reverse_equals_complement": 0,
+      "states": 2048
+    },
+    {
+      "complementary_pairs": 2048,
+      "n": 12,
+      "orbit_sizes": {
+        "2": 64,
+        "4": 992
+      },
+      "orbits": 1056,
+      "reversal_fixed": 64,
+      "reverse_equals_complement": 64,
+      "states": 4096
+    },
+    {
+      "complementary_pairs": 4096,
+      "n": 13,
+      "orbit_sizes": {
+        "2": 64,
+        "4": 2016
+      },
+      "orbits": 2080,
+      "reversal_fixed": 128,
+      "reverse_equals_complement": 0,
+      "states": 8192
+    },
+    {
+      "complementary_pairs": 8192,
+      "n": 14,
+      "orbit_sizes": {
+        "2": 128,
+        "4": 4032
+      },
+      "orbits": 4160,
+      "reversal_fixed": 128,
+      "reverse_equals_complement": 128,
+      "states": 16384
+    }
+  ],
+  "triangles": {
+    "ambiguous_model_multiplicities": [
+      1,
+      2
+    ],
+    "assignments": 32768,
+    "eight_triangle_control": [
+      {
+        "models": 1,
+        "parity": 0,
+        "profile": [
+          0,
+          2,
+          2,
+          0
+        ]
+      },
+      {
+        "models": 16,
+        "parity": 1,
+        "profile": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "models": 1,
+        "parity": 0,
+        "profile": [
+          2,
+          0,
+          0,
+          2
+        ]
+      }
+    ],
+    "feasible": 17664,
+    "parity_collisions": 0,
+    "profiles": {
+      "1": 17184,
+      "2": 480
+    }
+  }
+}
