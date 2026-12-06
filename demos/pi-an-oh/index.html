@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PI·AN·OH v0.3.1</title>
+<style>
+  :root{
+    --bg:#0e1113; --panel:#171b1e; --line:#2a3135; --ink:#e8eef0; --mut:#8b979d;
+    --teal:#4a8f85; --teal2:#6fb3a7; --amber:#d4a24a; --red:#c0564a; --violet:#8a7fb8;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:14px 12px 40px;line-height:1.4}
+  h1{font-size:19px;margin:0 0 2px;letter-spacing:.5px}
+  .sub{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+  .sub b{color:var(--teal2);font-weight:600}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+  .row{display:flex;flex-wrap:wrap;gap:8px}
+  .ctl{flex:1 1 auto;min-width:0}
+  label{display:block;font-size:11px;color:var(--mut);margin:0 0 3px;text-transform:uppercase;letter-spacing:.4px}
+  select,input[type=range]{width:100%}
+  select{background:#11161a;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:13px}
+  input[type=range]{accent-color:var(--teal2);margin-top:6px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{flex:1;background:#11161a;color:var(--mut);border:0;padding:7px 4px;font-size:12px;cursor:pointer}
+  .seg button.on{background:var(--teal);color:#06110f;font-weight:600}
+  .vseg button.on{background:var(--violet);color:#0b0814}
+  .stage{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+  svg{display:block;touch-action:manipulation}
+  .keys{display:flex;height:84px;margin-top:10px;position:relative;user-select:none}
+  .wk{flex:1;background:#f3f1ea;border:1px solid #c7c3b6;border-radius:0 0 5px 5px;position:relative;cursor:pointer}
+  .wk.on{background:var(--teal2)}
+  .bk{position:absolute;top:0;width:8.5%;height:58%;background:#20262a;border:1px solid #000;border-radius:0 0 4px 4px;z-index:2;cursor:pointer}
+  .bk.on{background:var(--amber)}
+  .read{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-family:var(--mono);font-size:12.5px}
+  .read div span{color:var(--mut)}
+  .read b{color:var(--ink);font-weight:600}
+  .lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#333;margin-right:5px;vertical-align:middle}
+  .lamp.on{background:var(--teal2);box-shadow:0 0 7px var(--teal2)}
+  .lamp.state.on{background:var(--amber);box-shadow:0 0 7px var(--amber)}
+  .mat{font-family:var(--mono);font-size:12px;color:var(--teal2);white-space:pre;line-height:1.25}
+  .transport{display:flex;gap:8px;margin-top:4px}
+  .transport button{flex:1;background:#11161a;color:var(--ink);border:1px solid var(--line);
+    border-radius:9px;padding:11px 4px;font-size:14px;cursor:pointer;font-weight:600}
+  .transport button:active{background:var(--teal);color:#06110f}
+  .play.on{background:var(--teal);color:#06110f}
+  .exp{display:flex;gap:8px}
+  .exp button{flex:1;background:#11161a;color:var(--teal2);border:1px solid var(--line);border-radius:9px;padding:9px 4px;font-size:12.5px;cursor:pointer;font-weight:600}
+  #log{font-family:var(--mono);font-size:11px;color:var(--mut);height:92px;overflow:auto;
+    background:#0b0f11;border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap}
+  .note{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.5}
+  .note b{color:var(--teal2);font-weight:600}
+  .warn{color:var(--amber);font-size:11px;margin-top:6px}
+  .pill{display:inline-block;font-size:10.5px;color:var(--amber);border:1px solid #3a342420;background:#fff1;
+    padding:1px 6px;border-radius:20px;margin-left:6px}
+  .voices{display:flex;gap:6px}
+  .voices button{flex:1;background:#11161a;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:7px 4px;font-size:12px;cursor:pointer}
+  .voices button.on{background:var(--violet);color:#0b0814;font-weight:600;border-color:var(--violet)}
+</style>
+</head>
+<body>
+<h1>PI·AN·OH <span class="pill">v0.3.1</span></h1>
+<p class="sub">Hear the difference between a phrase that <b>returns</b> and a state that returns.
+A4 = <b id="tunelbl">422</b> Hz · an observer with an honest information-loss contract.</p>
+
+<div class="panel">
+  <div class="row">
+    <div class="ctl" style="flex:2 1 170px">
+      <label>Clock gear</label>
+      <select id="gear">
+        <option value="twin">12-Twin · Q mod 12 (default)</option>
+        <option value="pell">Pell · P mod 12</option>
+        <option value="metallic">Metallic · M_a mod 12</option>
+        <option value="q625">625 · quarter-turn (443²≡−1)</option>
+        <option value="grafity">Grafity · A mod 83</option>
+      </select>
+    </div>
+    <div class="ctl" id="awrap" style="flex:1 1 90px;display:none">
+      <label>a = <span id="aval">3</span></label>
+      <input id="aslider" type="range" min="1" max="9" value="3" step="1"/>
+    </div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="ctl"><label>Tempo <span id="bpmv">108</span></label>
+      <input id="bpm" type="range" min="40" max="240" value="108"/></div>
+    <div class="ctl"><label>Volume</label>
+      <input id="vol" type="range" min="0" max="100" value="55"/></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="ctl" style="flex:2 1 180px"><label>Voices · augmented triad 0·4·8</label>
+      <div class="voices" id="voices">
+        <button data-off="0" class="on">A · root</button>
+        <button data-off="4">B · +4</button>
+        <button data-off="8">C · +8</button>
+      </div></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="ctl"><label>Tuning</label>
+      <div class="seg" id="tune"><button data-v="422" class="on">A422</button><button data-v="440">A440</button></div></div>
+    <div class="ctl"><label>Dog · orientation</label>
+      <div class="seg" id="dog"><button data-v="norm" class="on">norm only</button><button data-v="signed">signed</button></div></div>
+    <div class="ctl"><label>Shepard wrap</label>
+      <div class="seg" id="shep"><button data-v="off" class="on">off</button><button data-v="on">on</button></div></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="stage">
+    <svg id="ring" width="200" height="200" viewBox="0 0 200 200" aria-label="pitch ring"></svg>
+    <div style="min-width:130px">
+      <div class="read">
+        <div><span>tick</span><br><b id="r_tick">0</b></div>
+        <div><span>freq (root)</span><br><b id="r_hz">—</b></div>
+        <div><span>pitch class</span><br><b id="r_pc">0 · C</b></div>
+        <div><span>register (hidden)</span><br><b id="r_reg">0</b></div>
+        <div style="grid-column:1 / -1"><span>exact state&nbsp; M<sup>tick</sup> mod <span id="r_mod">12</span></span><br><span class="mat" id="r_mat"> </span></div>
+      </div>
+      <div style="margin-top:9px;font-size:12px">
+        <div><span class="lamp" id="lamp_phrase"></span>phrase returned</div>
+        <div style="margin-top:4px"><span class="lamp state" id="lamp_state"></span>exact state returned (= I)</div>
+      </div>
+    </div>
+  </div>
+  <div class="keys" id="keys"></div>
+</div>
+
+<div class="panel">
+  <div class="transport">
+    <button id="back">◀ PURR</button>
+    <button id="play" class="play">▶ Play</button>
+    <button id="step">Step ▶</button>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="exp" style="margin-top:8px">
+    <button id="expjson">⬇ JSON ledger</button>
+    <button id="expmidi">⬇ MIDI</button>
+  </div>
+  <div class="warn" id="midiwarn" style="display:none">MIDI is 12-TET; A422 is written as a start pitch-bend (−2962 ≈ −72.3¢). Only receivers that honour pitch-bend will play 422 Hz.</div>
+</div>
+
+<div class="panel" style="padding:10px 12px">
+  <label style="margin-bottom:6px">Event ledger (exact) · <span id="evcount">0</span> recorded</label>
+  <div id="log"></div>
+</div>
+
+<p class="note">
+<b>What you're hearing.</b> The clock holds an exact integer state (the matrix). The ear only gets a
+<b>projection</b>. In 12-Twin, identify matrices X and 5X modulo 12, then label the 12 distinct orbit classes as pitch classes in orbit order. The pitch dial returns at tick 12 while the matrix is still 5·I (full matrix return at 24). Other gears use the top-left matrix entry modulo 12. The register counts projected returns; the audio does not encode the entire matrix.
+<b>Voices</b> A/B/C stack the augmented triad (0,4,8) — the Eisenstein three-voice.
+<b>Shepard</b> makes the register an endless rise (Bach's <i>Canon per Tonos</i>) — an illusion, not a new frequency.
+<b>Dog</b> toggles the numeric display between magnitude and signed residue; the note name and ring still show pitch class.
+<b>PURR</b> rewinds via the exact move log. <b>Export</b> hands the run to the ledger as JSON + MIDI.
+<b>Fixture:</b> 625 quarter-turn (443²≡−1, full 2500).
+Nothing here is a proof — it's an instrument for choosing which difference to observe.
+</p>
+
+<script>
+"use strict";
+const NOTE=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const mod=(a,m)=>((a%m)+m)%m;
+
+function gear(){
+  const g=document.getElementById('gear').value;
+  if(g==='twin')     return {mod:12, M:[[1,1],[1,0]], name:'12-Twin', id:'twin'};
+  if(g==='pell')     return {mod:12, M:[[2,1],[1,0]], name:'Pell', id:'pell'};
+  if(g==='metallic'){const a=+document.getElementById('aslider').value; return {mod:12, M:[[a,1],[1,0]], name:'Metallic a='+a, id:'metallic', a};}
+  if(g==='q625')     return {mod:625, M:[[1,1],[1,0]], name:'Q-625 quarter-turn', id:'q625'};
+  return {mod:83, M:[[46,38],[38,46]], name:'Grafity-83', id:'grafity'};
+}
+function mul(A,B,m){return [
+  [mod(A[0][0]*B[0][0]+A[0][1]*B[1][0],m), mod(A[0][0]*B[0][1]+A[0][1]*B[1][1],m)],
+  [mod(A[1][0]*B[0][0]+A[1][1]*B[1][0],m), mod(A[1][0]*B[0][1]+A[1][1]*B[1][1],m)]
+];}
+const I2=[[1,0],[0,1]];
+const eqM=(A,B)=>A[0][0]===B[0][0]&&A[0][1]===B[0][1]&&A[1][0]===B[1][0]&&A[1][1]===B[1][1];
+
+// For 12-Twin identify X and 5X modulo 12: Q^12=5I, Q^24=I.
+// The 12 distinct quotient classes are labelled in orbit order as pitch classes.
+const twinKey=A=>[A.flat().join(','), A.flat().map(x=>mod(5*x,12)).join(',')].sort()[0];
+const twinPitch=new Map();
+{let A=I2; for(let k=0;k<12;k++){twinPitch.set(twinKey(A),k); A=mul(A,[[1,1],[1,0]],12);}}
+let G=gear();
+let state={tick:0, M:I2.map(r=>r.slice()), reg:0, startPc:G.id==='twin'?0:null};
+let log=[];        // undo stack for PURR
+let events=[];     // recorded run for export
+let playing=false, timer=null;
+
+function pc(){return G.id==='twin'?twinPitch.get(twinKey(state.M)):mod(state.M[0][0],12);}
+function balanced(c){c=mod(c,12); return c>6? c-12 : c;}
+function activeOffsets(){return [...document.querySelectorAll('#voices button.on')].map(b=>+b.dataset.off);}
+
+let AC=null, master=null;
+function audio(){ if(AC)return;
+  try{ AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain(); master.gain.value=0.0; master.connect(AC.destination);
+  }catch(e){ AC=null; } }
+function tuning(){return +(document.querySelector('#tune button.on').dataset.v);}
+function freqOf(midi){return tuning()*Math.pow(2,(midi-69)/12);}
+
+function playTone(midi,cap){
+  const now=AC.currentTime;
+  const shep=document.querySelector('#shep button.on').dataset.v==='on';
+  const g=AC.createGain(); g.connect(master);
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(cap,now+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,now+0.42);
+  const layers = shep ? [-24,-12,0,12,24] : [0];
+  layers.forEach(off=>{
+    const m=midi+off;
+    const w = shep ? Math.exp(-Math.pow((m-72)/14,2)) : 1;
+    if(w<0.04) return;
+    const o=AC.createOscillator(); o.type='triangle'; o.frequency.value=freqOf(m);
+    const lg=AC.createGain(); lg.gain.value=w; o.connect(lg); lg.connect(g);
+    o.start(now); o.stop(now+0.45);
+  });
+}
+function playChord(pcv){
+  audio(); if(!AC) return [];
+  if(AC.state==='suspended') AC.resume();
+  const v=(+document.getElementById('vol').value)/100;
+  const offs=activeOffsets(); if(!offs.length) return [];
+  const cap=0.20*v/Math.sqrt(offs.length);
+  master.gain.setTargetAtTime(1.0,AC.currentTime,0.01);
+  const notes=offs.map(o=>60+pcv+o);
+  notes.forEach(m=>playTone(m,cap));
+  return notes;
+}
+
+function forward(sound=true){
+  log.push({tick:state.tick,M:state.M.map(r=>r.slice()),reg:state.reg,startPc:state.startPc});
+  if(log.length>5000) log.shift();
+  state.M=mul(state.M,G.M,G.mod);
+  state.tick++;
+  if(state.startPc===null) state.startPc=pc();
+  const returned = pc()===state.startPc;
+  if(returned) state.reg++;
+  const notes = sound? playChord(pc()) : activeOffsets().map(o=>60+pc()+o);
+  events.push({t:state.tick, pc:pc(), reg:state.reg, notes, M:[state.M[0].slice(),state.M[1].slice()]});
+  render(returned); logline(returned);
+}
+function back(){
+  if(!log.length){flash('nothing to undo');return;}
+  const p=log.pop(); state.tick=p.tick; state.M=p.M.map(r=>r.slice());
+  state.reg=p.reg; state.startPc=p.startPc;
+  if(events.length) events.pop();
+  playChord(pc()); render(pc()===state.startPc);
+  addlog(`PURR  <- tick ${state.tick}  (exact inverse from log)`);
+}
+function reset(){
+  stop(); state={tick:0,M:I2.map(r=>r.slice()),reg:0,startPc:G.id==='twin'?0:null}; log=[]; events=[];
+  render(false); document.getElementById('log').textContent=''; document.getElementById('evcount').textContent='0';
+  addlog(`RESET  gear=${G.name}  mod=${G.mod}`);
+}
+
+function play(){ if(playing)return; audio(); playing=true;
+  document.getElementById('play').classList.add('on');
+  document.getElementById('play').textContent='❚❚ Pause';
+  const iv=60000/(+document.getElementById('bpm').value)/2;
+  timer=setInterval(forward,iv); forward(); }
+function stop(){ playing=false; clearInterval(timer);
+  const b=document.getElementById('play'); b.classList.remove('on'); b.textContent='▶ Play'; }
+function toggle(){ playing?stop():play(); }
+
+let flashMsg='';
+function flash(m){flashMsg=m;setTimeout(()=>{flashMsg='';render(false);},900);render(false);}
+function render(returned){
+  const m=G.mod;
+  document.getElementById('r_tick').textContent=state.tick;
+  document.getElementById('r_mod').textContent=m;
+  document.getElementById('evcount').textContent=events.length;
+  const c=pc(); const dog=document.querySelector('#dog button.on').dataset.v;
+  let pcTxt;
+  if(dog==='signed'){const b=balanced(c); pcTxt=(b>=0?'+':'')+b+' · '+NOTE[c];}
+  else {pcTxt=Math.abs(balanced(c))+' · '+NOTE[c]+' (|·|)';}
+  document.getElementById('r_pc').textContent=pcTxt;
+  document.getElementById('r_reg').textContent=state.reg+(dog==='signed'?'  ±':'  ?');
+  document.getElementById('r_hz').textContent=(state.startPc===null?'—':freqOf(60+c).toFixed(2)+' Hz');
+  const M=state.M;
+  document.getElementById('r_mat').textContent=`[${String(M[0][0]).padStart(2)} ${String(M[0][1]).padStart(2)}]\n[${String(M[1][0]).padStart(2)} ${String(M[1][1]).padStart(2)}]`+(flashMsg?'  '+flashMsg:'');
+  const stReturn = state.tick>0 && eqM(M,I2);
+  document.getElementById('lamp_phrase').classList.toggle('on', !!returned && state.tick>0);
+  document.getElementById('lamp_state').classList.toggle('on', stReturn);
+  const lit=new Set(activeOffsets().map(o=>mod(c+o,12)));
+  drawRing(c,lit); drawKeys(lit);
+}
+function logline(returned){
+  const stReturn=state.tick>0&&eqM(state.M,I2);
+  let tag= stReturn?'  ⟲ STATE return (=I)': (returned?'  · phrase return':'');
+  addlog(`t${String(state.tick).padStart(3)}  pc=${pc()}  reg=${state.reg}  M=[${state.M[0]}; ${state.M[1]}]${tag}`);
+}
+function addlog(s){const el=document.getElementById('log');el.textContent+=s+'\n';el.scrollTop=el.scrollHeight;}
+
+function drawRing(cur,lit){
+  const cx=100,cy=100,R=78;const svg=document.getElementById('ring');
+  let s=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="#2a3135" stroke-width="1"/>`;
+  const aug=[0,4,8].map(k=>{const a=(k/12)*2*Math.PI-Math.PI/2;return [cx+R*Math.cos(a),cy+R*Math.sin(a)];});
+  s+=`<polygon points="${aug.map(p=>p.join(',')).join(' ')}" fill="#4a8f8518" stroke="#4a8f85" stroke-width="1.2"/>`;
+  for(let k=0;k<12;k++){
+    const a=(k/12)*2*Math.PI-Math.PI/2;
+    const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+    const on=lit&&lit.has(k); const isRoot=k===cur; const isAug=k%4===0;
+    const col=isRoot?'#6fb3a7':(on?'#8a7fb8':(isAug?'#4a8f85':'#39434a'));
+    s+=`<circle cx="${x}" cy="${y}" r="${(on||isRoot)?8:4.5}" fill="${col}"/>`;
+    const lx=cx+(R+15)*Math.cos(a),ly=cy+(R+15)*Math.sin(a);
+    s+=`<text x="${lx}" y="${ly+3}" fill="${(on||isRoot)?'#e8eef0':'#8b979d'}" font-size="10" text-anchor="middle" font-family="monospace">${NOTE[k]}</text>`;
+  }
+  s+=`<text x="100" y="97" fill="#6fb3a7" font-size="13" text-anchor="middle" font-family="monospace">π·an·oh</text>`;
+  s+=`<text x="100" y="112" fill="#8b979d" font-size="9" text-anchor="middle">12 × 3</text>`;
+  svg.innerHTML=s;
+}
+const WHITE=[0,2,4,5,7,9,11], BLACK={1:0,3:1,6:3,8:4,10:5};
+function buildKeys(){
+  const k=document.getElementById('keys');k.innerHTML='';
+  WHITE.forEach(pcv=>{const d=document.createElement('div');d.className='wk';d.dataset.pc=pcv;
+    d.onclick=()=>{audio();playChord(pcv);};k.appendChild(d);});
+  Object.keys(BLACK).forEach(pcv=>{const d=document.createElement('div');d.className='bk';d.dataset.pc=pcv;
+    const idx=BLACK[pcv];d.style.left=`calc(${(idx+1)}*(100%/7) - 4.25%)`;
+    d.onclick=(e)=>{e.stopPropagation();audio();playChord(+pcv);};k.appendChild(d);});
+}
+function drawKeys(lit){ document.querySelectorAll('.wk,.bk').forEach(el=>el.classList.toggle('on',lit&&lit.has(+el.dataset.pc))); }
+
+// ---- exports ----
+async function dl(name,data){
+  try{
+    const blob=(data instanceof Uint8Array)?new Blob([data],{type:'audio/midi'}):new Blob([data],{type:'application/json'});
+    const u=URL.createObjectURL(blob);const a=document.createElement('a');
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),1500);return true;
+  }catch(e){flash('save failed');return false;}
+}
+async function exportJSON(){
+  const meta={instrument:'PI-AN-OH v0.3.1',gear:G.name,gear_id:G.id,modulus:G.mod,
+    tuning_hz:tuning(),bpm:+document.getElementById('bpm').value,
+    voices_offsets:activeOffsets(),shepard:document.querySelector('#shep button.on').dataset.v,
+    generated:new Date().toISOString(),event_count:events.length,
+    fixtures:{q625_quarter_turn:{modulus:625,sqrt_neg1:443,note:'443^2=-1 mod625',full_period:2500}};
+  const ok=await dl('pianoh_ledger.json', JSON.stringify({meta,events},null,2));
+  if(ok) addlog(`EXPORT json · ${events.length} events`);
+}
+// minimal type-0 MIDI
+function vlq(n){let b=[n&0x7f];n>>=7;while(n>0){b.unshift((n&0x7f)|0x80);n>>=7;}return b;}
+async function exportMIDI(){
+  if(!events.length){flash('record a run first');return;}
+  const div=480, step=240; // eighth notes
+  let tr=[];
+  // tempo
+  const uspq=Math.round(60000000/(+document.getElementById('bpm').value));
+  tr.push(0,0xFF,0x51,0x03,(uspq>>16)&0xff,(uspq>>8)&0xff,uspq&0xff);
+  // A422 as start pitch bend (RPN pitch-bend range ±2, then bend 5230 = center-2962)
+  if(tuning()===422){
+    tr.push(0,0xB0,101,0, 0,0xB0,100,0, 0,0xB0,6,2, 0,0xE0,110,40);
+    document.getElementById('midiwarn').style.display='block';
+  }
+  events.forEach(ev=>{
+    const notes=ev.notes.length?ev.notes:[60+ev.pc];
+    notes.forEach((n,i)=>tr.push(...(i===0?vlq(0):[0]),0x90,n&0x7f,80)); // note on
+    notes.forEach((n,i)=>tr.push(...(i===0?vlq(step):[0]),0x80,n&0x7f,0)); // note off
+  });
+  tr.push(0,0xFF,0x2F,0x00); // end
+  const head=[0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,(div>>8)&0xff,div&0xff];
+  const len=tr.length;
+  const trk=[0x4D,0x54,0x72,0x6B,(len>>24)&0xff,(len>>16)&0xff,(len>>8)&0xff,len&0xff,...tr];
+  const okm=await dl('pianoh_run.mid', new Uint8Array([...head,...trk]));
+  if(okm) addlog(`EXPORT midi · ${events.length} ticks · ${tuning()}Hz`);
+}
+
+function seg(id,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); cb&&cb(b.dataset.v);});}
+seg('tune',v=>{document.getElementById('tunelbl').textContent=v;render(false);});
+seg('dog',()=>render(false));
+seg('shep');
+document.querySelectorAll('#voices button').forEach(b=>b.onclick=()=>{
+  const on=document.querySelectorAll('#voices button.on').length;
+  if(b.classList.contains('on')&&on<=1){flash('keep one voice');return;}
+  b.classList.toggle('on'); render(false);});
+document.getElementById('gear').onchange=()=>{G=gear();
+  document.getElementById('awrap').style.display=(document.getElementById('gear').value==='metallic')?'':'none';
+  reset();};
+document.getElementById('aslider').oninput=e=>{document.getElementById('aval').textContent=e.target.value;
+  if(document.getElementById('gear').value==='metallic'){G=gear();reset();}};
+document.getElementById('bpm').oninput=e=>{document.getElementById('bpmv').textContent=e.target.value;
+  if(playing){stop();play();}};
+document.getElementById('play').onclick=toggle;
+document.getElementById('step').onclick=()=>{stop();forward();};
+document.getElementById('back').onclick=()=>{stop();back();};
+document.getElementById('reset').onclick=reset;
+document.getElementById('expjson').onclick=exportJSON;
+document.getElementById('expmidi').onclick=exportMIDI;
+
+buildKeys(); G=gear(); render(false);
+addlog('PI·AN·OH v0.3.1 ready · gear=12-Twin · A422 · 3 voices · 625 quarter-turn · export on · press Play or Step.');
+</script>
+</body>
+</html>
